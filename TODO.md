@@ -1,0 +1,52 @@
+# TODO
+
+Actionable, ordered work. The daily agent should pick the first unchecked item
+that is small enough for one focused PR, unless a higher-priority bug is found.
+
+## Release blockers
+
+- [ ] Browser QA: settings screen (adjust + persist + return).
+- [ ] Browser QA: high scores empty state and populated table.
+- [ ] Browser QA: game over, callsign entry, retry and main-menu flow.
+- [ ] Fix any visual/input defects found in the above.
+- [ ] Add CI workflow (gofmt, vet, display-independent tests, WASM build).
+- [ ] Add Pages deploy workflow and enable Pages.
+- [ ] Verify the live demo loads from the public URL.
+- [ ] Capture screenshots (menu, combat, boss, game over) into `docs/`.
+- [ ] Add screenshots and live URL to `README.md`.
+
+## Polish
+
+- [ ] Listen to all SFX/music and rebalance levels; confirm mute and volumes
+  persist across reloads.
+- [ ] Boss fight visual/balance pass; check phase telegraphs are readable.
+- [ ] Add reduced-shake / reduced-flash accessibility settings.
+- [ ] Verify high-score name entry with lower-case and upper-case keys.
+- [ ] Check 16:9, 16:10 and ultrawide letterboxing; HUD safe margins.
+- [ ] Add a subtle wave-clear countdown in the HUD during intermission.
+
+## Engineering
+
+- [ ] Add a native CI job that installs X11/GL headers and builds `./cmd/game`.
+- [ ] Add `go test -race` to CI for core/storage/tests.
+- [ ] Add a benchmark regression threshold (or at least publish numbers).
+- [ ] Add fuzz test for save-file decoding (`storage`).
+- [ ] Consider splitting `app/menus.go` drawing from update logic.
+- [ ] Add `.nojekyll` or artifact config so Pages serves `.wasm` correctly
+  (verify MIME type on the live site; boot.js already falls back).
+
+## Autonomy
+
+- [ ] Add `AGENTS.md`-driven daily workflow (GitHub Models, `models: read`).
+- [ ] Guardrails: branch-only commits, tests must pass, max diff size, no
+  secrets, skip when model unavailable, one PR per day.
+- [ ] Test the workflow with `workflow_dispatch` and confirm a real PR.
+- [ ] Document how to pause the schedule and how to review agent PRs.
+
+## Backlog
+
+- [ ] Gamepad support.
+- [ ] Additional boss patterns.
+- [ ] Elite enemy variants.
+- [ ] Touch controls experiment.
+- [ ] Automated screenshot diffing.

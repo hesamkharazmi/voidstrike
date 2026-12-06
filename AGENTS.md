@@ -1,0 +1,91 @@
+# AGENTS.md
+
+Instructions for AI agents (including the scheduled daily agent) working on
+VoidStrike. Read this file, `ROADMAP.md`, `TODO.md`, `PROGRESS.md` and
+`CHECKPOINT.md` before changing anything.
+
+## Mission
+
+Keep VoidStrike a polished, playable, open-source neon space shooter. Prefer
+small, verifiable improvements over large speculative rewrites.
+
+## Hard rules
+
+1. **Never commit secrets.** No tokens, `.env` files, credentials or personal
+   data. The only external service is GitHub Models via the workflow-provided
+   `GITHUB_TOKEN`.
+2. **`internal/core` must not import Ebitengine.** The simulation stays
+   deterministic and headlessly testable.
+3. **No paid or third-party assets.** All art, fonts and audio must be
+   procedural, embedded Go fonts, or original code.
+4. **Keep the build green.** Before proposing a change run:
+   ```bash
+   gofmt -w .
+   go vet ./internal/core/... ./internal/storage/... ./tests/...
+   go test ./internal/core/ ./internal/storage/ ./tests/
+   make wasm
+   ```
+5. **Do not push to `main` directly.** Work on a branch and open a pull request.
+   The scheduled agent must never merge its own PR.
+6. **One focused change per PR.** No drive-by refactors, dependency upgrades or
+   formatting sweeps unrelated to the task.
+7. **Do not delete or rewrite user work** unless the task explicitly requires
+   it. Investigate unfamiliar files first.
+8. **Preserve the save format** (`voidstrike.save.v1`) or add a migration.
+9. **Respect the input contract:** gameplay logic reads `core.Input`, never
+   Ebitengine input directly.
+10. **Document behaviour changes** in `PROGRESS.md` and, when relevant,
+    `ROADMAP.md`/`TODO.md`.
+
+## Repository map
+
+- `internal/core` — simulation; tests and benchmarks live beside it.
+- `internal/render` — drawing only; may read the world but not mutate gameplay.
+- `internal/audio` — procedural synthesis; event-to-sound mapping is in `app`.
+- `internal/storage` — persistence with platform-specific backends.
+- `internal/app` — scenes, input mapping, menus, settings, score flow.
+- `cmd/game` — process entry point.
+- `web` — static host page; `game.wasm` and `wasm_exec.js` are generated and
+  git-ignored.
+- `tests` — cross-package gameplay/determinism tests.
+
+## Validation
+
+- Display-independent: `make test`, `make vet`, `make fmt-check`, `make bench`.
+- WASM: `make wasm` (requires Go's `wasm_exec.js` in `GOROOT`).
+- Browser smoke test (when Playwright is available): serve `web/` and confirm
+  the canvas boots, a run starts, and pause works. Use keyboard `Enter` rather
+  than synthetic mouse clicks in slow headless environments.
+- Native builds need X11/OpenGL headers and are validated in CI, not on machines
+  without them.
+
+## Style
+
+- Idiomatic Go, `gofmt`, tabs, doc comments on exported identifiers.
+- Keep simulation code allocation-light: reuse pools, avoid per-frame maps.
+- Delta-time logic only; never assume a fixed frame rate in gameplay maths.
+- Neon palette lives in `internal/render/render.go`; use existing helpers
+  (`Fade`, `DrawGlow`, `Panel`, `Text`) instead of ad-hoc colors.
+- Menu/HUD coordinates target the 1280×720 logical space.
+
+## Daily agent contract
+
+The scheduled workflow (`.github/workflows/daily-agent.yml`) runs
+`.github/scripts/daily-agent.mjs` once per day:
+
+1. Reads `ROADMAP.md`, `TODO.md`, `PROGRESS.md`, `AGENTS.md` and the repo tree.
+2. Calls GitHub Models (`https://models.github.ai/inference/chat/completions`)
+   with `GITHUB_TOKEN` and the `models: read` permission.
+3. The model must return strict JSON describing one small task.
+4. The script applies only guardrailed changes (new/updated docs or tests, or a
+   clearly scoped source edit), runs `gofmt`, vet and tests.
+5. If validation fails, it discards the change and exits successfully with a
+   log — never opens a broken PR.
+6. If the model is unavailable (no permission, rate limit, network), it exits 0
+   with a notice; it must not fail the schedule or spam issues.
+7. On success it pushes a `agent/daily-*` branch and opens/updates one PR with
+   the model summary, test results and a link to the task in `TODO.md`.
+
+Humans review and merge. The agent never force-pushes, never touches `main`,
+and never modifies workflows, secrets or this file without explicit human
+instruction.
