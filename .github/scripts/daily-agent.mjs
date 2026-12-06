@@ -75,36 +75,44 @@ if (existing.ok && existing.out.trim() !== "") {
   process.exit(0);
 }
 
-const todo = read("TODO.md").slice(0, 12000);
-const roadmap = read("ROADMAP.md").slice(0, 8000);
-const agents = read("AGENTS.md").slice(0, 12000);
-const progress = read("PROGRESS.md").slice(0, 6000);
+const todo = read("TODO.md").slice(0, 4000);
+const roadmap = read("ROADMAP.md").slice(0, 1500);
+const agents = read("AGENTS.md").slice(0, 3000);
+const progress = read("PROGRESS.md").slice(0, 1200);
 const tree = tryRun("git", ["ls-files"]).out
   .split("\n")
   .filter((p) => p.startsWith("internal/") || p.startsWith("tests/"))
+  .slice(0, 80)
   .join("\n");
 
 const apiCheatSheet = `
 Public simulation API (package github.com/hesamkharazmi/voidstrike/internal/core):
 
   w := core.NewWorld(seed)          // deterministic world
-  w.Waves.StartNext(w)              // begin wave 1 immediately
+  w.Reset()                         // fresh run, same seed
+  w.Waves.StartNext(w)              // begin the next wave immediately
   w.Update(core.FixedStep, core.Input{
       Move: core.V(1, 0), Aim: core.V(640, 200),
       Fire: true, Dash: true, Special: true, SwitchWeapon: 1,
   })
   w.Player.Pos, .Health, .MaxHealth, .Energy, .MaxEnergy, .Shield, .MaxShield,
   w.Player.DashTimer, .Invuln, .Unlocked [3]bool, .Weapon, .WeaponLevel [3]int
-  w.Score.Total, .Combo, .Multiplier(), .Kills
+  w.Score.Total, .Combo, .ComboTimer, .Best, .Kills, .Multiplier()
   w.Stats.Kills, .Shots, .Hits, .Accuracy(), .Time
-  w.Enemies.Len(), w.Bullets.Live(), w.Particles.Live(), w.Powerups.Live()
+  w.Enemies.Live() []*core.Enemy, .Len()   // there is NO .All()
+  w.Bullets.Live(), .Len(); w.Particles.Live(); w.Powerups.Live()
+  w.Waves.Wave int, .Phase core.WavePhase, .Timer float64,
+  w.Waves.SpawnQueue []core.SpawnOrder, .BossActive bool
+  core.WaveIntermission, core.WaveSpawning, core.WaveFighting
   core.SpawnEnemy(w, core.EnemyDrone, core.V(400,200), core.V(400,200), 1)
   w.DamageEnemy(e, 999)
   w.BossActive(), w.BossHealthFraction()
-  core.V(x,y), core.Vec2, core.FixedStep
+  core.V(x,y) Vec2, core.FixedStep (1.0/60), core.ScreenWidth/Height
 
 Tests must be deterministic: no time.Sleep, no real clock, no goroutines, no
 network. Prefer a test in package tests (external API) over package core.
+Only use methods listed above; if unsure, keep the test to World.Update plus
+fields that are definitely public.
 `;
 
 const systemPrompt = `You are the scheduled maintainer for VoidStrike, a Go + Ebitengine
@@ -158,6 +166,23 @@ Go test, and write that test. If no test is feasible, write a short, concrete
 design note in docs/ for the highest-priority unchecked item. Do not claim work
 is done. Keep the response under 6000 tokens.`;
 
+// Anonymous tiers reject large requests (HTTP 413), so keep a much smaller
+// fallback prompt that still carries the rules, the task list and the API.
+const userPromptCompact = `Repository: ${repo}
+Date: ${today}
+
+TODO.md:
+${todo.slice(0, 2200)}
+
+Rules: never edit gameplay code. Add at most one deterministic Go test under
+tests/ (package tests) or internal/core/ (package core), or one short docs/*.md
+note. No secrets, network, os/exec, cgo or build tags. Do not tick TODO boxes.
+
+${apiCheatSheet}
+
+Pick the highest-priority unchecked TODO item that one small test or design note
+can advance, and return the JSON object described in the system message.`;
+
 let usedProvider = "unknown";
 
 function providerCandidates() {
@@ -205,53 +230,78 @@ function providerCandidates() {
   return list;
 }
 
-async function callModel() {
+const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+async function postModel(provider, prompt) {
+  const headers = {
+    "Content-Type": "application/json",
+    Accept: "application/json",
+    ...(provider.headers || {}),
+  };
+  if (provider.key) headers.Authorization = `Bearer ${provider.key}`;
+  const body = JSON.stringify({
+    model: provider.model,
+    temperature: 0.2,
+    max_tokens: 2500,
+    stream: false,
+    referrer: "voidstrike",
+    messages: [
+      { role: "system", content: systemPrompt },
+      { role: "user", content: prompt },
+    ],
+  });
+  const send = () =>
+    fetch(provider.url, {
+      method: "POST",
+      headers,
+      body,
+      signal: AbortSignal.timeout(120000),
+    });
+
+  let res = await send();
+  // The anonymous tier rate-limits bursts; wait once and retry.
+  if ((res.status === 402 || res.status === 429) && provider.name === "pollinations") {
+    log(`${provider.name} rate limited (HTTP ${res.status}); waiting 25s`);
+    await sleep(25000);
+    res = await send();
+  }
+  return res;
+}
+
+async function callModel(feedback = "") {
+  const suffix = feedback ? `\n\nPrevious attempt feedback:\n${feedback}` : "";
   for (const provider of providerCandidates()) {
-    try {
-      const headers = {
-        "Content-Type": "application/json",
-        Accept: "application/json",
-        ...(provider.headers || {}),
-      };
-      if (provider.key) headers.Authorization = `Bearer ${provider.key}`;
+    for (const prompt of [userPrompt, userPromptCompact]) {
+      try {
+        const res = await postModel(provider, prompt + suffix);
 
-      const res = await fetch(provider.url, {
-        method: "POST",
-        headers,
-        body: JSON.stringify({
-          model: provider.model,
-          temperature: 0.2,
-          max_tokens: 3000,
-          stream: false,
-          messages: [
-            { role: "system", content: systemPrompt },
-            { role: "user", content: userPrompt },
-          ],
-        }),
-        signal: AbortSignal.timeout(120000),
-      });
-
-      const type = res.headers.get("content-type") || "";
-      if (!res.ok) {
-        log(`${provider.name} unavailable (HTTP ${res.status}); trying next`);
-        continue;
+        const type = res.headers.get("content-type") || "";
+        if (res.status === 413 && prompt === userPrompt) {
+          log(`${provider.name} rejected the full prompt (HTTP 413); retrying compact`);
+          continue;
+        }
+        if (!res.ok) {
+          log(`${provider.name} unavailable (HTTP ${res.status}); trying next`);
+          break;
+        }
+        if (!type.includes("json")) {
+          const text = await res.text();
+          log(`${provider.name} returned ${type || "unknown"}: ${text.slice(0, 120)}; trying next`);
+          break;
+        }
+        const payload = await res.json();
+        const content = payload?.choices?.[0]?.message?.content;
+        if (typeof content !== "string" || content.trim() === "") {
+          log(`${provider.name} returned no content; trying next`);
+          break;
+        }
+        usedProvider = `${provider.name}/${provider.model}`;
+        log(`using ${usedProvider}`);
+        return content;
+      } catch (err) {
+        log(`${provider.name} request failed: ${err.message}; trying next`);
+        break;
       }
-      if (!type.includes("json")) {
-        const text = await res.text();
-        log(`${provider.name} returned ${type || "unknown"}: ${text.slice(0, 120)}; trying next`);
-        continue;
-      }
-      const payload = await res.json();
-      const content = payload?.choices?.[0]?.message?.content;
-      if (typeof content !== "string" || content.trim() === "") {
-        log(`${provider.name} returned no content; trying next`);
-        continue;
-      }
-      usedProvider = `${provider.name}/${provider.model}`;
-      log(`using ${usedProvider}`);
-      return content;
-    } catch (err) {
-      log(`${provider.name} request failed: ${err.message}; trying next`);
     }
   }
   return null;
@@ -317,69 +367,78 @@ function restore(paths) {
   }
 }
 
-let raw;
-try {
-  raw = await callModel();
-} catch (err) {
-  log(`model request failed: ${err.message}; skipping`);
-  process.exit(0);
-}
-if (raw === null) process.exit(0);
+function applyAndValidate(obj) {
+  const changed = [];
+  for (const file of obj.files) {
+    fs.mkdirSync(path.dirname(file.path), { recursive: true });
+    const content = file.content.replace(/\r\n/g, "\n");
+    fs.writeFileSync(file.path, content);
+    changed.push(file.path);
+    log(`wrote ${file.path} (${content.length} bytes)`);
+  }
 
-const obj = parseJSON(raw);
-const problem = validate(obj);
-if (problem) {
-  log(`discarding model output: ${problem}`);
-  if (obj?.skip) log(`model skipped: ${obj.reason || "no reason given"}`);
-  process.exit(0);
-}
+  const goFiles = changed.filter((p) => p.endsWith(".go"));
+  if (goFiles.length === 0) return { changed, error: "" };
 
-log(`task: ${obj.task}`);
-log(`summary: ${obj.summary}`);
-
-const changed = [];
-for (const file of obj.files) {
-  fs.mkdirSync(path.dirname(file.path), { recursive: true });
-  const content = file.content.replace(/\r\n/g, "\n");
-  fs.writeFileSync(file.path, content);
-  changed.push(file.path);
-  log(`wrote ${file.path} (${content.length} bytes)`);
-}
-
-const goFiles = changed.filter((p) => p.endsWith(".go"));
-let valid = true;
-
-if (goFiles.length > 0) {
   const fmt = tryRun("gofmt", ["-w", ...goFiles]);
-  if (!fmt.ok) {
-    log(`gofmt failed: ${fmt.out}`);
-    valid = false;
-  }
-  if (valid) {
-    const vet = tryRun("go", ["vet", "./internal/core/...", "./internal/storage/...", "./tests/..."]);
-    if (!vet.ok) {
-      log(`go vet failed:\n${vet.out}`);
-      valid = false;
-    }
-  }
-  if (valid) {
-    const test = tryRun("go", [
-      "test", "-count=1", "./internal/core/", "./internal/storage/", "./tests/",
-    ]);
-    if (!test.ok) {
-      log(`go test failed:\n${test.out}`);
-      valid = false;
-    } else {
-      log("go test passed");
-    }
-  }
+  if (!fmt.ok) return { changed, error: `gofmt failed:\n${fmt.out}` };
+
+  const vet = tryRun("go", ["vet", "./internal/core/...", "./internal/storage/...", "./tests/..."]);
+  if (!vet.ok) return { changed, error: `go vet failed:\n${vet.out}` };
+
+  const test = tryRun("go", [
+    "test", "-count=1", "./internal/core/", "./internal/storage/", "./tests/",
+  ]);
+  if (!test.ok) return { changed, error: `go test failed:\n${test.out}` };
+
+  log("go test passed");
+  return { changed, error: "" };
 }
 
-if (!valid) {
-  restore(changed);
-  log("validation failed; change discarded, no PR created");
+let accepted = null;
+let feedback = "";
+for (let attempt = 0; attempt < 2 && !accepted; attempt++) {
+  if (attempt > 0) log("retrying with validation feedback");
+  let raw;
+  try {
+    raw = await callModel(feedback);
+  } catch (err) {
+    log(`model request failed: ${err.message}; skipping`);
+    process.exit(0);
+  }
+  if (raw === null) process.exit(0);
+
+  const obj = parseJSON(raw);
+  const problem = validate(obj);
+  if (problem) {
+    log(`discarding model output: ${problem}`);
+    if (obj?.skip) {
+      log(`model skipped: ${obj.reason || "no reason given"}`);
+      process.exit(0);
+    }
+    feedback = `The response was rejected: ${problem}. Return the full JSON object again.`;
+    continue;
+  }
+
+  log(`task: ${obj.task}`);
+  log(`summary: ${obj.summary}`);
+
+  const result = applyAndValidate(obj);
+  if (result.error) {
+    log(result.error);
+    restore(result.changed);
+    feedback = `The change failed validation:\n${result.error}\nFix it and return the complete JSON again. Only assert public fields; prefer a docs note if a test cannot be made to pass.`;
+    continue;
+  }
+  accepted = { obj, changed: result.changed };
+}
+
+if (!accepted) {
+  log("no valid change after retries; skipping");
   process.exit(0);
 }
+
+const { obj, changed } = accepted;
 
 const status = tryRun("git", ["status", "--porcelain"]);
 if (!status.ok || status.out.trim() === "") {

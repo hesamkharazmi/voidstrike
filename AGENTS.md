@@ -83,10 +83,13 @@ The scheduled workflow (`.github/workflows/daily-agent.yml`) runs
 3. The model must return strict JSON describing one small task.
 4. The script applies only guardrailed changes (a new Go test, or a short design
    note under `docs/`), runs `gofmt`, vet and tests.
-5. If validation fails, it discards the change and exits successfully with a
+5. If validation fails, it feeds the error back to the model once and retries.
+   If the retry still fails, it discards the change and exits successfully with a
    log — never opens a broken PR.
-6. If every provider is unavailable (no permission, rate limit, network), it
-   exits 0 with a notice; it must not fail the schedule or spam issues.
+6. The anonymous tier can reject large prompts (HTTP 413) or burst requests
+   (HTTP 402/429); the script falls back to a compact prompt and waits once
+   before retrying. If every provider is unavailable, it exits 0 with a notice;
+   it must not fail the schedule or spam issues.
 7. On success it pushes a `agent/daily-*` branch and opens/updates one PR with
    the model summary, test results and a link to the task in `TODO.md`.
 
