@@ -32,10 +32,31 @@ Visual QA performed in headless Chromium (software WebGL):
 Open at checkpoint: settings/scores/game-over QA, CI, Pages, screenshots, docs
 and the daily agent. See `CHECKPOINT.md` for exact resume steps.
 
+## 2026-12-06 — Post-checkpoint: QA, CI, Pages, daily agent
+
+- Reinstalled Playwright/Chromium (temporary tooling was cleared by the restart)
+  and completed browser QA: settings adjust/save/return, empty high scores,
+  combat, pause, death, callsign screen, retry/menu, and reload persistence
+  (entry `ACE / 000250 / wave 01` survives a reload).
+- Fixed callsign typing: browser physical key names were unreliable, so name
+  entry now consumes `ebiten.AppendInputChars` (letters are uppercased).
+- Added `ARCHITECTURE.md`, `ROADMAP.md`, `TODO.md`, `PROGRESS.md`, `AGENTS.md`.
+- Added CI (gofmt, vet, tests, race, WASM build) and a GitHub Pages workflow.
+- Added the guarded daily agent (`.github/scripts/daily-agent.mjs` +
+  `daily-agent.yml`). It validates generated tests/docs with gofmt/vet/test and
+  only opens a branch/PR; it never pushes to `main`.
+- Verified free model access: GitHub Models' public endpoint now returns a
+  placeholder `OK`, so it is opt-in only. The keyless Pollinations anonymous
+  tier returns real completions and is the default; OpenRouter/Groq/Gemini free
+  keys are optional overrides.
+- Next: confirm callsign typing in-browser, enable Pages and verify the live
+  URL, capture screenshots into `docs/`, and update the README.
+
 ## Next
 
-1. Reinstall Playwright tooling (temporary `/tmp` was cleared by the restart).
-2. Finish visual QA and fix defects.
-3. Add CI + Pages and verify the live URL.
-4. Capture screenshots into `docs/` and finish README.
-5. Add the guarded daily agent workflow and test it via `workflow_dispatch`.
+1. Confirm the callsign fix in the browser and record the result here.
+2. Enable GitHub Pages, wait for the deploy workflow, and verify the live URL.
+3. Capture final screenshots into `docs/` and add them + the demo link to the
+   README.
+4. Trigger the daily agent with `workflow_dispatch` and review its first PR.
+5. Manual audio balance pass and boss encounter QA.

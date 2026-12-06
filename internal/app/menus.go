@@ -421,12 +421,8 @@ func (a *App) updateNameEntry() {
 			a.nameIndex--
 		}
 	}
-	for _, key := range inpututil.AppendJustPressedKeys(nil) {
-		name := ebiten.KeyName(key)
-		if len(name) != 1 {
-			continue
-		}
-		c := name[0]
+	for _, r := range ebiten.AppendInputChars(nil) {
+		c := byte(r)
 		if c >= 'a' && c <= 'z' {
 			c -= 'a' - 'A'
 		}

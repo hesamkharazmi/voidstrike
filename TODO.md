@@ -5,13 +5,14 @@ that is small enough for one focused PR, unless a higher-priority bug is found.
 
 ## Release blockers
 
-- [ ] Browser QA: settings screen (adjust + persist + return).
-- [ ] Browser QA: high scores empty state and populated table.
-- [ ] Browser QA: game over, callsign entry, retry and main-menu flow.
-- [ ] Fix any visual/input defects found in the above.
-- [ ] Add CI workflow (gofmt, vet, display-independent tests, WASM build).
-- [ ] Add Pages deploy workflow and enable Pages.
-- [ ] Verify the live demo loads from the public URL.
+- [x] Browser QA: settings screen (adjust + persist + return).
+- [x] Browser QA: high scores empty state and populated table.
+- [x] Browser QA: game over, callsign entry, retry and main-menu flow.
+- [x] Fix any visual/input defects found in the above (callsign typing now uses
+  text input; HUD and glow fixes landed earlier).
+- [x] Add CI workflow (gofmt, vet, display-independent tests, WASM build).
+- [x] Add Pages deploy workflow.
+- [ ] Enable Pages and verify the live demo from the public URL.
 - [ ] Capture screenshots (menu, combat, boss, game over) into `docs/`.
 - [ ] Add screenshots and live URL to `README.md`.
 
@@ -37,8 +38,9 @@ that is small enough for one focused PR, unless a higher-priority bug is found.
 
 ## Autonomy
 
-- [ ] Add `AGENTS.md`-driven daily workflow (GitHub Models, `models: read`).
-- [ ] Guardrails: branch-only commits, tests must pass, max diff size, no
+- [x] Add `AGENTS.md`-driven daily workflow (keyless Pollinations by default,
+  optional OpenRouter/Groq/Gemini keys).
+- [x] Guardrails: branch-only commits, tests must pass, max diff size, no
   secrets, skip when model unavailable, one PR per day.
 - [ ] Test the workflow with `workflow_dispatch` and confirm a real PR.
 - [ ] Document how to pause the schedule and how to review agent PRs.

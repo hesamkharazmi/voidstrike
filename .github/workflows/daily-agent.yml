@@ -1,0 +1,52 @@
+name: Daily maintenance agent
+
+on:
+  schedule:
+    # 06:17 UTC every day. GitHub may delay scheduled runs at peak times.
+    - cron: "17 6 * * *"
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "Validate and print the change without pushing or opening a PR"
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+  pull-requests: write
+  models: read
+
+concurrency:
+  group: daily-agent
+  cancel-in-progress: false
+
+jobs:
+  agent:
+    name: Propose one small improvement
+    runs-on: ubuntu-latest
+    if: github.repository == 'hesamkharazmi/voidstrike'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+          cache: true
+
+      - name: Run agent
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          # Optional free providers. If none are configured, the keyless
+          # Pollinations anonymous tier is used.
+          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          MODEL: ${{ vars.AGENT_MODEL }}
+          DRY_RUN: ${{ inputs.dry_run && '1' || '0' }}
+        run: node .github/scripts/daily-agent.mjs

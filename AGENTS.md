@@ -12,8 +12,9 @@ small, verifiable improvements over large speculative rewrites.
 ## Hard rules
 
 1. **Never commit secrets.** No tokens, `.env` files, credentials or personal
-   data. The only external service is GitHub Models via the workflow-provided
-   `GITHUB_TOKEN`.
+   data. The scheduled agent uses the keyless Pollinations anonymous tier by
+   default; optional free provider keys (`OPENROUTER_API_KEY`, `GROQ_API_KEY`,
+   `GEMINI_API_KEY`) live only in repository secrets.
 2. **`internal/core` must not import Ebitengine.** The simulation stays
    deterministic and headlessly testable.
 3. **No paid or third-party assets.** All art, fonts and audio must be
@@ -74,15 +75,18 @@ The scheduled workflow (`.github/workflows/daily-agent.yml`) runs
 `.github/scripts/daily-agent.mjs` once per day:
 
 1. Reads `ROADMAP.md`, `TODO.md`, `PROGRESS.md`, `AGENTS.md` and the repo tree.
-2. Calls GitHub Models (`https://models.github.ai/inference/chat/completions`)
-   with `GITHUB_TOKEN` and the `models: read` permission.
+2. Calls a free model. Default: the keyless Pollinations anonymous tier
+   (`https://text.pollinations.ai/openai`). Optional keyed providers take
+   precedence when configured: OpenRouter, Groq or Gemini free tiers. GitHub
+   Models is opt-in (`GITHUB_MODELS=1`) because the public endpoint currently
+   returns a placeholder response.
 3. The model must return strict JSON describing one small task.
-4. The script applies only guardrailed changes (new/updated docs or tests, or a
-   clearly scoped source edit), runs `gofmt`, vet and tests.
+4. The script applies only guardrailed changes (a new Go test, or a short design
+   note under `docs/`), runs `gofmt`, vet and tests.
 5. If validation fails, it discards the change and exits successfully with a
    log — never opens a broken PR.
-6. If the model is unavailable (no permission, rate limit, network), it exits 0
-   with a notice; it must not fail the schedule or spam issues.
+6. If every provider is unavailable (no permission, rate limit, network), it
+   exits 0 with a notice; it must not fail the schedule or spam issues.
 7. On success it pushes a `agent/daily-*` branch and opens/updates one PR with
    the model summary, test results and a link to the task in `TODO.md`.
 
