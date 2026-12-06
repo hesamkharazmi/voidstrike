@@ -1,0 +1,17 @@
+# Binaries and generated WASM artifacts
+/bin/
+web/game.wasm
+web/wasm_exec.js
+
+# OS / editor
+.DS_Store
+*.swp
+*~
+
+# Local logs and save data
+*.log
+voidstrike-save.json
+
+# Test/coverage output
+*.out
+coverage.html

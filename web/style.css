@@ -1,0 +1,142 @@
+html, body {
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  background: #04050d;
+  color: #e8f6ff;
+  font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+}
+
+body {
+  position: relative;
+  cursor: default;
+}
+
+canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  outline: none;
+}
+
+#boot {
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  display: grid;
+  place-items: center;
+  background:
+    radial-gradient(circle at 24% 18%, rgba(164, 92, 255, 0.20), transparent 45%),
+    radial-gradient(circle at 78% 76%, rgba(53, 242, 255, 0.14), transparent 48%),
+    #04050d;
+  transition: opacity 0.7s ease, visibility 0.7s ease;
+}
+
+#boot.hidden {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.scan {
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(
+    to bottom,
+    rgba(53, 242, 255, 0.035) 0px,
+    rgba(53, 242, 255, 0.035) 1px,
+    transparent 1px,
+    transparent 4px
+  );
+  pointer-events: none;
+}
+
+.boot-inner {
+  text-align: center;
+  padding: 24px;
+  max-width: 560px;
+}
+
+.emblem {
+  animation: float 3.4s ease-in-out infinite;
+  margin-bottom: 8px;
+}
+
+h1 {
+  margin: 0;
+  font-size: clamp(42px, 8vw, 72px);
+  letter-spacing: 0.08em;
+  font-weight: 800;
+  color: #35f2ff;
+  text-shadow: 0 0 22px rgba(53, 242, 255, 0.55);
+}
+
+h1 span {
+  color: #a45cff;
+  text-shadow: 0 0 26px rgba(164, 92, 255, 0.6);
+}
+
+.tag {
+  margin: 4px 0 26px;
+  font-size: 11px;
+  letter-spacing: 0.42em;
+  color: #7c8ba8;
+}
+
+.bar {
+  height: 2px;
+  width: min(320px, 70vw);
+  margin: 0 auto 16px;
+  background: rgba(53, 242, 255, 0.12);
+  overflow: hidden;
+}
+
+.bar i {
+  display: block;
+  height: 100%;
+  width: 40%;
+  background: linear-gradient(90deg, transparent, #35f2ff, #a45cff, transparent);
+  animation: load 1.5s ease-in-out infinite;
+}
+
+.status {
+  margin: 0;
+  font-size: 12px;
+  letter-spacing: 0.16em;
+  color: #7c8ba8;
+  min-height: 18px;
+}
+
+.hint {
+  margin-top: 30px;
+  font-size: 10px;
+  letter-spacing: 0.24em;
+  color: rgba(124, 139, 168, 0.6);
+}
+
+.noscript {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  z-index: 20;
+  background: #04050d;
+  color: #ff3b6b;
+  font-size: 18px;
+}
+
+@keyframes float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-9px); }
+}
+
+@keyframes load {
+  0% { transform: translateX(-110%); }
+  100% { transform: translateX(360%); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .emblem, .bar i { animation: none; }
+}
