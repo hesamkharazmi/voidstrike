@@ -12,9 +12,11 @@ that is small enough for one focused PR, unless a higher-priority bug is found.
   text input; HUD and glow fixes landed earlier).
 - [x] Add CI workflow (gofmt, vet, display-independent tests, WASM build).
 - [x] Add Pages deploy workflow.
-- [ ] Enable Pages and verify the live demo from the public URL.
-- [ ] Capture screenshots (menu, combat, boss, game over) into `docs/`.
-- [ ] Add screenshots and live URL to `README.md`.
+- [x] Enable Pages and verify the live demo from the public URL
+  (`https://hesamkharazmi.github.io/voidstrike/`, WASM served as
+  `application/wasm`).
+- [x] Capture screenshots (menu, combat, game over, scores) into `docs/`.
+- [x] Add screenshots and live URL to `README.md`.
 
 ## Polish
 
@@ -43,7 +45,9 @@ that is small enough for one focused PR, unless a higher-priority bug is found.
 - [x] Guardrails: branch-only commits, tests must pass, max diff size, no
   secrets, skip when model unavailable, one PR per day.
 - [ ] Test the workflow with `workflow_dispatch` and confirm a real PR.
-- [ ] Document how to pause the schedule and how to review agent PRs.
+- [x] Document how to pause the schedule and how to review agent PRs (see
+  *Operating the schedule* in `AGENTS.md`).
+- [ ] Record a screenshot of a boss encounter in `docs/`.
 
 ## Backlog
 

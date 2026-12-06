@@ -1,25 +1,22 @@
 # VoidStrike — Neon Dogfight Protocol
 
+**[▶ Play in your browser](https://hesamkharazmi.github.io/voidstrike/)**
+
+[![CI](https://github.com/hesamkharazmi/voidstrike/actions/workflows/ci.yml/badge.svg)](https://github.com/hesamkharazmi/voidstrike/actions/workflows/ci.yml)
+[![Deploy](https://github.com/hesamkharazmi/voidstrike/actions/workflows/pages.yml/badge.svg)](https://github.com/hesamkharazmi/voidstrike/actions/workflows/pages.yml)
+
 A polished 2D neon space shooter written in Go with [Ebitengine](https://ebitengine.org/)
-and compiled to WebAssembly. Everything — graphics, glow, particles, music and
-sound effects — is generated at runtime or drawn procedurally, so the project has
-no paid or third-party assets.
+and compiled to WebAssembly. Everything — ships, glow, particles, explosions,
+music and sound effects — is generated at runtime or drawn procedurally, so the
+project has no paid or third-party assets.
 
-> **Status:** playable. The full simulation, renderer, audio, menus and persisted
-> high scores are implemented and tested. Web deployment, CI and documentation are
-> being finished — see [CHECKPOINT.md](CHECKPOINT.md) for the exact state and
-> resume instructions.
+![VoidStrike title screen](docs/screenshot-menu.png)
 
-## Play locally
+## Play
 
-```bash
-make wasm     # builds web/game.wasm and copies wasm_exec.js
-make serve    # http://localhost:8080
-```
-
-Native builds (`make run`) require X11/OpenGL development headers.
-
-## Controls
+Open the **[live demo](https://hesamkharazmi.github.io/voidstrike/)**. Mouse and
+keyboard are required; headphones recommended. Browsers only allow audio after
+the first key press or click.
 
 | Action | Input |
 | --- | --- |
@@ -33,21 +30,58 @@ Native builds (`make run`) require X11/OpenGL development headers.
 | Mute | M |
 | Fullscreen | F |
 
-Chain kills within four seconds to raise the multiplier up to x8. Every fifth
-wave is a capital-ship boss.
+Chain kills within four seconds to raise the score multiplier up to ×8.
+Survive escalating procedural waves; every fifth wave is a capital-ship boss.
+High scores and settings are stored locally in your browser.
+
+## Screenshots
+
+| Combat | Game over |
+| --- | --- |
+| ![Combat](docs/screenshot-combat.png) | ![Game over](docs/screenshot-gameover.png) |
+
+| High scores | Title |
+| --- | --- |
+| ![High scores](docs/screenshot-scores.png) | ![Title](docs/screenshot-menu.png) |
+
+## Features
+
+- Deterministic, Ebitengine-free simulation: four enemy types with state
+  machines, a three-phase boss, procedural wave director and boss every fifth
+  wave.
+- Three weapons with three levels each, dash with i-frames, shields, nova
+  blast, five power-up types, combo scoring and run stats.
+- Procedural neon renderer: starfield, nebulae, additive glow, particles,
+  screen shake, slow motion, hit flashes, low-health warning and a custom HUD.
+- Fully synthesised audio: 11 effects plus a looping synthwave track, with
+  independent music/SFX volumes and mute.
+- Menus, settings, pause, flight manual, local top-10 leaderboard with callsign
+  entry, and game-over/retry flow.
+- Object pools, spatial-hash broad phase and benchmarks; unit, integration and
+  determinism tests.
 
 ## Development
 
 ```bash
-make test       # display-independent unit + integration tests
-make bench      # simulation benchmarks
-make ci         # gofmt check + vet + tests + WASM build
+make wasm     # builds web/game.wasm and copies wasm_exec.js
+make serve    # http://localhost:8080
+make test     # display-independent unit + integration tests
+make bench    # simulation benchmarks
+make ci       # gofmt check + vet + tests + WASM build
 ```
 
-The simulation lives in `internal/core` and has no Ebitengine dependency, which
-keeps it deterministic and headlessly testable. Rendering (`internal/render`),
-audio synthesis (`internal/audio`) and persistence (`internal/storage`) are
-separate packages; `internal/app` wires scenes and input together.
+Native builds (`make run`) require X11/OpenGL development headers. The
+simulation in `internal/core` has no Ebitengine dependency, so it runs and tests
+headlessly; rendering, audio and persistence are separate packages.
+
+See [ARCHITECTURE.md](ARCHITECTURE.md) for the design, [ROADMAP.md](ROADMAP.md)
+for direction, and [AGENTS.md](AGENTS.md) for the autonomous maintenance rules.
+
+## Deployment
+
+Pushes to `main` run CI (format, vet, tests, race, WASM build) and deploy the
+static site to GitHub Pages from the generated `web/` directory. The WASM binary
+is built in CI and is not committed.
 
 ## License
 

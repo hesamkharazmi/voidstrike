@@ -93,3 +93,20 @@ The scheduled workflow (`.github/workflows/daily-agent.yml`) runs
 Humans review and merge. The agent never force-pushes, never touches `main`,
 and never modifies workflows, secrets or this file without explicit human
 instruction.
+
+### Operating the schedule
+
+- **Pause:** disable the workflow from the Actions tab (select *Daily maintenance
+  agent* → *…* → *Disable workflow*) or comment out the `schedule` trigger. The
+  manual `workflow_dispatch` trigger stays available for one-off runs.
+- **Dry run:** Actions → *Daily maintenance agent* → *Run workflow*, enable
+  `dry_run`. It validates the generated change, prints the diff and restores the
+  tree; nothing is pushed.
+- **Review a PR:** read the summary and file list, confirm the diff only touches
+  `tests/`, `internal/core/*_test.go` or `docs/`, then let CI pass. Merge only if
+  the change is genuinely useful; close it otherwise.
+- **Stuck PR:** a leftover `agent/daily-<date>` branch makes the next run skip,
+  so close the PR and delete its branch to resume.
+- **Change model:** set a repository variable `AGENT_MODEL` or add a free
+  provider key (`OPENROUTER_API_KEY`, `GROQ_API_KEY`, `GEMINI_API_KEY`) as a
+  secret. No key is required for the default keyless provider.

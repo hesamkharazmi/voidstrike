@@ -52,11 +52,22 @@ and the daily agent. See `CHECKPOINT.md` for exact resume steps.
 - Next: confirm callsign typing in-browser, enable Pages and verify the live
   URL, capture screenshots into `docs/`, and update the README.
 
+## 2026-12-06 — Published demo and docs
+
+- Enabled GitHub Pages with `build_type=workflow`; the deploy workflow publishes
+  `web/` and the site answers at `https://hesamkharazmi.github.io/voidstrike/`.
+  Verified in headless Chromium: boot overlay hides, canvas mounts, a run starts,
+  and `game.wasm` is served with `content-type: application/wasm`.
+- CI (gofmt, vet, tests, race, WASM build) and the Pages deploy both pass on
+  `main`.
+- Captured menu, combat, game-over and high-score screenshots into `docs/` and
+  added them plus the live demo link and controls table to `README.md`.
+- Confirmed the keyless daily agent in dry-run: it picked the first unchecked
+  TODO item and produced a valid docs change without touching gameplay code.
+
 ## Next
 
 1. Confirm the callsign fix in the browser and record the result here.
-2. Enable GitHub Pages, wait for the deploy workflow, and verify the live URL.
-3. Capture final screenshots into `docs/` and add them + the demo link to the
-   README.
-4. Trigger the daily agent with `workflow_dispatch` and review its first PR.
-5. Manual audio balance pass and boss encounter QA.
+2. Trigger the daily agent with `workflow_dispatch` and review its first PR.
+3. Manual audio balance pass and boss encounter QA.
+4. Add reduced-shake/reduced-flash accessibility settings.
