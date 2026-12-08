@@ -123,6 +123,13 @@ Public simulation API (package github.com/hesamkharazmi/voidstrike/internal/core
   w.BossActive(), w.BossHealthFraction()
   core.V(x,y) Vec2, core.FixedStep (1.0/60), core.ScreenWidth/Height
 
+Storage API (package github.com/hesamkharazmi/voidstrike/internal/storage):
+  type Data struct { Settings Settings; Scores []ScoreEntry; LastRun int64 }
+  type Settings struct { Music, SFX float64; Shake, AutoFire bool }
+  type ScoreEntry struct { Name string; Score int64; Wave int; Date string }
+  DefaultSettings() Settings; sanitize(Data) Data (unexported, same package)
+  Store.Qualifies(int64) bool; Store.AddScore(ScoreEntry) int; Store.Best() int64
+
 Tests must be deterministic: no time.Sleep, no real clock, no goroutines, no
 network. Prefer a test in package tests (external API) over package core.
 Only use methods listed above; if unsure, keep the test to World.Update plus
@@ -134,11 +141,14 @@ neon space shooter. You work in small, safe increments.
 
 Hard rules:
 - Never modify gameplay source code. You may only add one Go test file under
-  tests/ (preferred) or internal/core/, or one short Markdown file under docs/.
+  tests/ (preferred) or internal/core/ or internal/storage/, or one short
+  Markdown file under docs/.
 - Never mark TODO items as complete unless the change actually implements them.
 - Tests must compile against the public API, be deterministic and finish fast.
 - No secrets, no network, no os/exec, no build tags, no cgo.
-- If there is no small, genuinely useful change, return {"skip": true, ...}.
+- Do not return {"skip": true} just because the top TODO item is manual; look
+  for a testable item lower in the list and advance that instead.
+- Only skip when no allowed, genuinely useful change exists.
 
 Return ONLY a JSON object with this shape:
 {
@@ -152,6 +162,7 @@ Return ONLY a JSON object with this shape:
 Use at most two files. Paths must match one of:
   tests/<name>_test.go
   internal/core/<name>_test.go
+  internal/storage/<name>_test.go
   docs/<name>.md
 File content must be complete (no ellipses, no placeholders).`;
 
@@ -175,10 +186,17 @@ ${tree}
 
 ${apiCheatSheet}
 
-Pick the first unchecked TODO item that can be advanced by one self-contained
-Go test, and write that test. If no test is feasible, write a short, concrete
-design note in docs/ for the highest-priority unchecked item. Do not claim work
-is done. Keep the response under 6000 tokens.`;
+Good self-contained candidates (pick one that matches an unchecked TODO):
+- internal/storage/fuzz_test.go (package storage): func FuzzX(f *testing.F) that
+  json.Unmarshal's arbitrary bytes into Data, returns on error, otherwise calls
+  sanitize and asserts Music/SFX stay in [0,1], scores <= maxScores and names
+  <= 3 bytes. Add seeds with valid, truncated and unknown-field JSON.
+- core: combo decay, multiplier cap, pool reuse, grid query bounds, dash
+  i-frames, boss phase transitions, power-up effects.
+- tests/: wave determinism, score sanity, autopilot survival.
+
+Prefer a compiling test over skipping. Only return {"skip": true} if no allowed
+change is genuinely useful.`;
 
 // Anonymous tiers reject large requests (HTTP 413), so keep a much smaller
 // fallback prompt that still carries the rules, the task list and the API.
@@ -189,13 +207,19 @@ TODO.md:
 ${todo.slice(0, 2200)}
 
 Rules: never edit gameplay code. Add at most one deterministic Go test under
-tests/ (package tests) or internal/core/ (package core), or one short docs/*.md
-note. No secrets, network, os/exec, cgo or build tags. Do not tick TODO boxes.
+tests/ (package tests), internal/core/ (package core) or internal/storage/
+(package storage), or one short docs/*.md note. No secrets, network, os/exec,
+cgo or build tags. Do not tick TODO boxes.
+
+A strong option is internal/storage/fuzz_test.go with
+func FuzzJSON(f *testing.F): unmarshal arbitrary bytes into Data, return on
+error, else call sanitize and assert clamped settings, <= maxScores entries and
+<= 3-byte names. Otherwise pick a testable core/tests idea.
 
 ${apiCheatSheet}
 
-Pick the highest-priority unchecked TODO item that one small test or design note
-can advance, and return the JSON object described in the system message.`;
+Return the JSON object described in the system message. Prefer a compiling test
+over skipping.`;
 
 let usedProvider = "unknown";
 
@@ -259,6 +283,7 @@ async function postModel(provider, prompt) {
     max_tokens: 2500,
     stream: false,
     referrer: "voidstrike",
+    response_format: { type: "json_object" },
     messages: [
       { role: "system", content: systemPrompt },
       { role: "user", content: prompt },
@@ -336,6 +361,7 @@ function parseJSON(text) {
 const allowedPath = (p) =>
   /^tests\/[a-z0-9_]+_test\.go$/.test(p) ||
   /^internal\/core\/[a-z0-9_]+_test\.go$/.test(p) ||
+  /^internal\/storage\/[a-z0-9_]+_test\.go$/.test(p) ||
   /^docs\/[a-z0-9_-]+\.md$/.test(p);
 
 const banned = /(ghp_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,}|AKIA[0-9A-Z]{16}|BEGIN (RSA|OPENSSH|EC) PRIVATE KEY|os\/exec|net\/http|syscall)/;
@@ -360,10 +386,14 @@ function validate(obj) {
     if (total > 80000) return "generated files too large";
     if (banned.test(file.content)) return `banned content in ${file.path}`;
     if (file.path.endsWith("_test.go")) {
-      const wantPkg = file.path.startsWith("internal/core/") ? "package core" : "package tests";
+      const wantPkg = file.path.startsWith("internal/core/")
+        ? "package core"
+        : file.path.startsWith("internal/storage/")
+          ? "package storage"
+          : "package tests";
       if (!file.content.includes(wantPkg)) return `${file.path} must use ${wantPkg}`;
-      if (!/func Test[A-Z][A-Za-z0-9_]*\(/.test(file.content)) {
-        return `${file.path} has no Test function`;
+      if (!/func (Test|Fuzz)[A-Z][A-Za-z0-9_]*\(/.test(file.content)) {
+        return `${file.path} has no Test or Fuzz function`;
       }
     }
   }
