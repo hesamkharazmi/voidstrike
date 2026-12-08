@@ -67,12 +67,26 @@ if (!dryRun && !token) {
   process.exit(0);
 }
 
-// One PR per day is enough. A leftover branch means the previous PR is still
-// under review, so skip instead of stacking changes.
+// One PR per day is enough. Skip only when today's branch already has an open
+// PR; a leftover branch without one (for example after a failed gh call) is
+// removed so the run can repair itself.
 const existing = tryRun("git", ["ls-remote", "--heads", "origin", branch]);
 if (existing.ok && existing.out.trim() !== "") {
-  log(`branch ${branch} already exists; skipping today's run`);
-  process.exit(0);
+  const listed = tryRun("gh", [
+    "pr", "list", "--repo", repo, "--head", branch, "--state", "open", "--json", "number",
+  ]);
+  let open = false;
+  try {
+    open = listed.ok && JSON.parse(listed.out).length > 0;
+  } catch {
+    open = false;
+  }
+  if (open) {
+    log(`branch ${branch} already has an open PR; skipping today's run`);
+    process.exit(0);
+  }
+  log(`stale branch ${branch} without a PR; removing`);
+  tryRun("git", ["push", "origin", "--delete", branch]);
 }
 
 const todo = read("TODO.md").slice(0, 4000);
@@ -500,6 +514,8 @@ try {
   ]);
   if (!pr.ok) {
     log(`gh pr create failed:\n${pr.out}`);
+    // Do not leave a branch behind that would block tomorrow's run.
+    tryRun("git", ["push", "origin", "--delete", branch]);
     process.exit(1);
   }
   log(`opened PR: ${pr.out.trim()}`);
