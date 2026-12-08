@@ -22,6 +22,7 @@ const token = process.env.GITHUB_TOKEN || "";
 const repo = process.env.GITHUB_REPOSITORY || "";
 const modelOverride = process.env.MODEL || "";
 const dryRun = process.env.DRY_RUN === "1";
+const fixture = process.env.AGENT_FIXTURE || "";
 const today = new Date().toISOString().slice(0, 10);
 const branch = `agent/daily-${today}`;
 
@@ -313,6 +314,10 @@ async function postModel(provider, prompt, jsonMode = true) {
 }
 
 async function callModel(feedback = "") {
+  if (fixture) {
+    log("using AGENT_FIXTURE (offline validation; no network)");
+    return fixture;
+  }
   const suffix = feedback ? `\n\nPrevious attempt feedback:\n${feedback}` : "";
   for (const provider of providerCandidates()) {
     for (const prompt of [userPrompt, userPromptCompact]) {

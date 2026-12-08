@@ -106,7 +106,9 @@ instruction.
   manual `workflow_dispatch` trigger stays available for one-off runs.
 - **Dry run:** Actions → *Daily maintenance agent* → *Run workflow*, enable
   `dry_run`. It validates the generated change, prints the diff and restores the
-  tree; nothing is pushed.
+  tree; nothing is pushed. For offline validation without a provider, run the
+  script with `AGENT_FIXTURE='<json response>'`; it exercises the same
+  validation and progress logging, then restores the tree.
 - **Review a PR:** read the summary and file list, confirm the diff only touches
   `tests/`, `internal/core/*_test.go` or `docs/`, then let CI pass. Merge only if
   the change is genuinely useful; close it otherwise.
