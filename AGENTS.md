@@ -110,7 +110,13 @@ instruction.
   `tests/`, `internal/core/*_test.go` or `docs/`, then let CI pass. Merge only if
   the change is genuinely useful; close it otherwise.
 - **Stuck PR:** a leftover `agent/daily-<date>` branch makes the next run skip,
-  so close the PR and delete its branch to resume.
+  so close the PR and delete its branch to resume. The script also removes a
+  stale branch automatically when no open PR exists.
+- **PR CI:** a PR opened with the workflow's `GITHUB_TOKEN` is held at
+  `action_required`; a maintainer approves the first run. To let CI run
+  automatically, add a fine-grained `AGENT_PAT` secret with contents and
+  pull-requests write access; the workflow uses it for checkout, push and PR
+  creation.
 - **Change model:** set a repository variable `AGENT_MODEL` or add a free
   provider key (`OPENROUTER_API_KEY`, `GROQ_API_KEY`, `GEMINI_API_KEY`) as a
   secret. No key is required for the default keyless provider.

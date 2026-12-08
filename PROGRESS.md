@@ -18,8 +18,14 @@
   - stale branches without a PR are removed, and a failed PR deletes its branch;
   - enabled "Allow GitHub Actions to create and approve pull requests" for the
     repository, which was the only reason the first validated PR attempt failed.
+- The agent then opened its first real PR (#1, storage fuzz coverage). The diff
+  only added `internal/storage/fuzz_test.go`; the test passed, CI passed after
+  approving the gated run, and it was squash-merged.
+- PR workflows triggered by `GITHUB_TOKEN` are held at `action_required`; the
+  workflow now accepts an optional fine-grained `AGENT_PAT` secret so future
+  agent PRs run CI without manual approval.
 - Added *Operating the schedule* to `AGENTS.md` (pause, dry run, review,
-  unblock, change model).
+  unblock, CI approval, change model).
 
 ## 2026-12-06 — Checkpoint after power outage
 
@@ -88,6 +94,6 @@ and the daily agent. See `CHECKPOINT.md` for exact resume steps.
 
 ## Next
 
-1. Confirm the first real daily-agent PR and merge or close it after review.
+1. Optional: add `AGENT_PAT` so agent PRs run CI without approval.
 2. Manual audio balance pass (levels, mute/volume persistence).
 3. Add reduced-shake/reduced-flash accessibility settings.

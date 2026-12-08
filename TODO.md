@@ -36,7 +36,7 @@ that is small enough for one focused PR, unless a higher-priority bug is found.
 - [ ] Add a native CI job that installs X11/GL headers and builds `./cmd/game`.
 - [ ] Add `go test -race` to CI for core/storage/tests.
 - [ ] Add a benchmark regression threshold (or at least publish numbers).
-- [ ] Add fuzz test for save-file decoding (`storage`).
+- [x] Add fuzz test for save-file decoding (`storage`, merged via agent PR #1).
 - [ ] Consider splitting `app/menus.go` drawing from update logic.
 - [ ] Add `.nojekyll` or artifact config so Pages serves `.wasm` correctly
   (verify MIME type on the live site; boot.js already falls back).
@@ -47,7 +47,10 @@ that is small enough for one focused PR, unless a higher-priority bug is found.
   optional OpenRouter/Groq/Gemini keys).
 - [x] Guardrails: branch-only commits, tests must pass, max diff size, no
   secrets, skip when model unavailable, one PR per day.
-- [ ] Test the workflow with `workflow_dispatch` and confirm a real PR.
+- [x] Test the workflow with `workflow_dispatch` and confirm a real PR
+  (PR #1, fuzz coverage for save-file decoding; CI passed and it was merged).
+- [ ] (Optional) add an `AGENT_PAT` secret so agent PRs trigger CI without a
+  maintainer approving the run.
 - [x] Document how to pause the schedule and how to review agent PRs (see
   *Operating the schedule* in `AGENTS.md`).
 - [x] Record a screenshot of a boss encounter in `docs/`.
