@@ -393,6 +393,8 @@ function validate(obj) {
     if (!file || typeof file.path !== "string" || !allowedPath(file.path)) {
       return `path not allowed: ${file?.path}`;
     }
+    const tracked = tryRun("git", ["ls-files", "--error-unmatch", file.path]);
+    if (tracked.ok) return `${file.path} already exists; choose a new filename`;
     if (typeof file.content !== "string" || file.content.length < 120) {
       return `content too short: ${file.path}`;
     }

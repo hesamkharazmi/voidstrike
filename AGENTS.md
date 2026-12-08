@@ -83,7 +83,8 @@ The scheduled workflow (`.github/workflows/daily-agent.yml`) runs
    placeholder response.
 3. The model must return strict JSON describing one small task.
 4. The script applies only guardrailed changes (a new Go test, or a short design
-   note under `docs/`), runs `gofmt`, vet and tests.
+   note under `docs/`), runs `gofmt`, vet and tests. Only new paths are accepted;
+   an existing file is rejected so user work cannot be overwritten.
 5. If validation fails, it feeds the error back to the model once and retries.
    If the retry still fails, it discards the change and exits successfully with a
    log — never opens a broken PR.
