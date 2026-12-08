@@ -75,11 +75,12 @@ The scheduled workflow (`.github/workflows/daily-agent.yml`) runs
 `.github/scripts/daily-agent.mjs` once per day:
 
 1. Reads `ROADMAP.md`, `TODO.md`, `PROGRESS.md`, `AGENTS.md` and the repo tree.
-2. Calls a free model. Default: the keyless Pollinations anonymous tier
-   (`https://text.pollinations.ai/openai`). Optional keyed providers take
-   precedence when configured: OpenRouter, Groq or Gemini free tiers. GitHub
-   Models is opt-in (`GITHUB_MODELS=1`) because the public endpoint currently
-   returns a placeholder response.
+2. Calls a free model. Default: keyless free tiers tried in order — llm7
+   (`gemma4:31b`) then Pollinations (compact prompt on HTTP 413, one backoff on
+   402/429). Optional keyed providers take precedence when configured:
+   OpenRouter, Groq or Gemini free tiers. GitHub Models is opt-in
+   (`GITHUB_MODELS=1`) because the public endpoint currently returns a
+   placeholder response.
 3. The model must return strict JSON describing one small task.
 4. The script applies only guardrailed changes (a new Go test, or a short design
    note under `docs/`), runs `gofmt`, vet and tests.

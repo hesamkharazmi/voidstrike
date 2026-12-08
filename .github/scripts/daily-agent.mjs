@@ -258,8 +258,13 @@ function providerCandidates() {
       model: modelOverride || "openai/gpt-4o-mini",
     });
   }
-  // Keyless, free anonymous tier. Verified working; used as the default so the
-  // schedule runs without any repository secret.
+  // Keyless, free anonymous tiers. The schedule runs without any repository
+  // secret; each provider has its own quota, so try more than one.
+  list.push({
+    name: "llm7",
+    url: "https://api.llm7.io/v1/chat/completions",
+    model: modelOverride || "gemma4:31b",
+  });
   list.push({
     name: "pollinations",
     url: "https://text.pollinations.ai/openai",
@@ -270,7 +275,7 @@ function providerCandidates() {
 
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
-async function postModel(provider, prompt) {
+async function postModel(provider, prompt, jsonMode = true) {
   const headers = {
     "Content-Type": "application/json",
     Accept: "application/json",
@@ -283,7 +288,7 @@ async function postModel(provider, prompt) {
     max_tokens: 2500,
     stream: false,
     referrer: "voidstrike",
-    response_format: { type: "json_object" },
+    ...(jsonMode ? { response_format: { type: "json_object" } } : {}),
     messages: [
       { role: "system", content: systemPrompt },
       { role: "user", content: prompt },
@@ -312,7 +317,11 @@ async function callModel(feedback = "") {
   for (const provider of providerCandidates()) {
     for (const prompt of [userPrompt, userPromptCompact]) {
       try {
-        const res = await postModel(provider, prompt + suffix);
+        let res = await postModel(provider, prompt + suffix);
+        if ((res.status === 400 || res.status === 422) && provider.name !== "pollinations") {
+          log(`${provider.name} rejected JSON mode (HTTP ${res.status}); retrying plain`);
+          res = await postModel(provider, prompt + suffix, false);
+        }
 
         const type = res.headers.get("content-type") || "";
         if (res.status === 413 && prompt === userPrompt) {
