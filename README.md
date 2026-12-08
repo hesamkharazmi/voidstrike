@@ -36,13 +36,13 @@ High scores and settings are stored locally in your browser.
 
 ## Screenshots
 
-| Combat | Game over |
+| Combat | Boss encounter |
 | --- | --- |
-| ![Combat](docs/screenshot-combat.png) | ![Game over](docs/screenshot-gameover.png) |
+| ![Combat](docs/screenshot-combat.png) | ![Boss](docs/screenshot-boss.png) |
 
-| High scores | Title |
+| High scores | Game over |
 | --- | --- |
-| ![High scores](docs/screenshot-scores.png) | ![Title](docs/screenshot-menu.png) |
+| ![High scores](docs/screenshot-scores.png) | ![Game over](docs/screenshot-gameover.png) |
 
 ## Features
 

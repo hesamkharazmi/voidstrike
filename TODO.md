@@ -22,9 +22,12 @@ that is small enough for one focused PR, unless a higher-priority bug is found.
 
 - [ ] Listen to all SFX/music and rebalance levels; confirm mute and volumes
   persist across reloads.
-- [ ] Boss fight visual/balance pass; check phase telegraphs are readable.
+- [ ] Boss fight balance pass (phase 2/3 pacing and numbers).
+- [x] Boss encounter visual check: DREADNOUGHT bar, phase 1 art and bullet
+  telegraphs are readable (`docs/screenshot-boss.png`).
 - [ ] Add reduced-shake / reduced-flash accessibility settings.
-- [ ] Verify high-score name entry with lower-case and upper-case keys.
+- [x] Verify high-score name entry: typed lower-case letters register and
+  display upper-case.
 - [ ] Check 16:9, 16:10 and ultrawide letterboxing; HUD safe margins.
 - [ ] Add a subtle wave-clear countdown in the HUD during intermission.
 
@@ -47,7 +50,7 @@ that is small enough for one focused PR, unless a higher-priority bug is found.
 - [ ] Test the workflow with `workflow_dispatch` and confirm a real PR.
 - [x] Document how to pause the schedule and how to review agent PRs (see
   *Operating the schedule* in `AGENTS.md`).
-- [ ] Record a screenshot of a boss encounter in `docs/`.
+- [x] Record a screenshot of a boss encounter in `docs/`.
 
 ## Backlog
 

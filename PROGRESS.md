@@ -1,5 +1,26 @@
 # Progress log
 
+## 2026-12-08 — Callsign fix verified, boss shot, agent hardening
+
+- Verified the high-score callsign fix in headless Chromium: typing `xyz` shows
+  `X Y Z` in the entry slots and saving works. The old physical-key-name lookup
+  was the bug; text input is reliable.
+- Captured the wave-5 DREADNOUGHT encounter (boss bar, phase 1, telegraphs) with
+  a temporary QA build that jumped straight to wave 5, then reverted the patch
+  and rebuilt the clean WASM. Saved as `docs/screenshot-boss.png` and linked it
+  from the README.
+- Hardened the daily agent after real runs:
+  - compact prompt on HTTP 413, one feedback retry when a generated test fails;
+  - 25 s backoff on anonymous-tier 402/429;
+  - keyless fallbacks: llm7 `gemma4:31b` then Pollinations;
+  - storage tests allowed (`internal/storage/*_test.go`, `Test`/`Fuzz`);
+  - JSON mode with a plain-mode retry;
+  - stale branches without a PR are removed, and a failed PR deletes its branch;
+  - enabled "Allow GitHub Actions to create and approve pull requests" for the
+    repository, which was the only reason the first validated PR attempt failed.
+- Added *Operating the schedule* to `AGENTS.md` (pause, dry run, review,
+  unblock, change model).
+
 ## 2026-12-06 — Checkpoint after power outage
 
 **State:** playable browser build, core tested, repository published at
@@ -67,7 +88,6 @@ and the daily agent. See `CHECKPOINT.md` for exact resume steps.
 
 ## Next
 
-1. Confirm the callsign fix in the browser and record the result here.
-2. Trigger the daily agent with `workflow_dispatch` and review its first PR.
-3. Manual audio balance pass and boss encounter QA.
-4. Add reduced-shake/reduced-flash accessibility settings.
+1. Confirm the first real daily-agent PR and merge or close it after review.
+2. Manual audio balance pass (levels, mute/volume persistence).
+3. Add reduced-shake/reduced-flash accessibility settings.
