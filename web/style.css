@@ -109,6 +109,61 @@ h1 span {
   min-height: 18px;
 }
 
+.failure {
+  margin: 18px auto 0;
+  padding: 14px 18px;
+  max-width: 460px;
+  text-align: left;
+  font-size: 13px;
+  line-height: 1.55;
+  color: #c3cde0;
+  background: rgba(255, 59, 107, 0.07);
+  border: 1px solid rgba(255, 59, 107, 0.35);
+  border-radius: 2px;
+}
+
+.failure[hidden] {
+  display: none;
+}
+
+.failure p {
+  margin: 0;
+}
+
+.failure ul {
+  margin: 10px 0 14px;
+  padding-left: 18px;
+}
+
+.failure li {
+  margin: 4px 0;
+}
+
+.failure code {
+  color: #35f2ff;
+}
+
+.failure button {
+  font: inherit;
+  font-size: 11px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: #04050d;
+  background: #35f2ff;
+  border: 0;
+  padding: 7px 16px;
+  cursor: pointer;
+}
+
+.failure button:hover {
+  background: #a45cff;
+  color: #f2f6ff;
+}
+
+.bar.failed {
+  display: none;
+}
+
 .hint {
   margin-top: 30px;
   font-size: 10px;

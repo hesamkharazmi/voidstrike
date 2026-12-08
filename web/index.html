@@ -34,6 +34,16 @@
       <p class="tag">NEON DOGFIGHT PROTOCOL</p>
       <div class="bar"><i></i></div>
       <p class="status" id="status">initialising wasm runtime…</p>
+      <div class="failure" id="failure" hidden>
+        <p id="failure-lead">VoidStrike needs WebGL2 to draw the game.</p>
+        <ul>
+          <li>Enable hardware acceleration in your browser settings and reload.</li>
+          <li>Use a current version of Chrome, Edge, Firefox or Safari.</li>
+          <li>If this is an in-app or embedded browser, open the page in a full browser.</li>
+          <li>Check <code>chrome://gpu</code> (Chrome) or <code>about:support</code> (Firefox) for blocked WebGL.</li>
+        </ul>
+        <button type="button" id="retry">Reload</button>
+      </div>
       <p class="hint">MOUSE + KEYBOARD · HEADPHONES RECOMMENDED</p>
     </div>
   </div>

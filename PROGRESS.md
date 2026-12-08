@@ -1,5 +1,21 @@
 # Progress log
 
+## 2026-12-08 — Graceful WebGL2 failure screen
+
+- A visitor reported `opengl: getContext for webgl2 failed` followed by endless
+  `Go program has already exited` errors: Ebitengine needs WebGL2 and the page
+  previously had no preflight.
+- `web/boot.js` now probes WebGL2 before loading the WASM. If the context is
+  unavailable it keeps the boot screen up and shows a neon-styled checklist
+  (hardware acceleration, current browser, in-app browser, `chrome://gpu` /
+  `about:support`) with a reload button.
+- If the engine still exits non-zero after the probe passes, the boot code
+  records the exit code, silences the runtime's post-exit `_resume` callbacks
+  and shows a renderer-failure message instead of console spam.
+- Verified in headless Chromium both ways: normal boot mounts one canvas with no
+  console errors, and a forced WebGL2 failure shows the checklist with zero
+  `Go program has already exited` messages.
+
 ## 2026-12-08 — Callsign fix verified, boss shot, agent hardening
 
 - Verified the high-score callsign fix in headless Chromium: typing `xyz` shows

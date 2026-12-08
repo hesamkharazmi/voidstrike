@@ -19,6 +19,11 @@ Open the **[live demo](https://hesamkharazmi.github.io/voidstrike/)**. Mouse and
 keyboard are required; headphones recommended. Browsers only allow audio after
 the first key press or click.
 
+The game needs a browser with **WebGL2** and hardware acceleration enabled. If
+WebGL2 is blocked, the page shows a short checklist instead of a blank screen
+(enable hardware acceleration, use a current Chrome/Edge/Firefox/Safari, or open
+the link in a full browser rather than an in-app one).
+
 | Action | Input |
 | --- | --- |
 | Move | WASD / arrow keys |
