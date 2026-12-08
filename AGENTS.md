@@ -91,8 +91,9 @@ The scheduled workflow (`.github/workflows/daily-agent.yml`) runs
    (HTTP 402/429); the script falls back to a compact prompt and waits once
    before retrying. If every provider is unavailable, it exits 0 with a notice;
    it must not fail the schedule or spam issues.
-7. On success it pushes a `agent/daily-*` branch and opens/updates one PR with
-   the model summary, test results and a link to the task in `TODO.md`.
+7. On success it appends a dated entry to `PROGRESS.md`, pushes an
+   `agent/daily-*` branch and opens one PR with the model summary, test results
+   and a link to the task in `TODO.md`.
 
 Humans review and merge. The agent never force-pushes, never touches `main`,
 and never modifies workflows, secrets or this file without explicit human

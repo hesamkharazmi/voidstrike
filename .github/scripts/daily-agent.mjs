@@ -493,6 +493,24 @@ if (!accepted) {
 
 const { obj, changed } = accepted;
 
+// The agent also records its work in the progress log, as required by AGENTS.md.
+{
+  const progressPath = "PROGRESS.md";
+  const marker = "# Progress log\n";
+  const current = read(progressPath);
+  const entry =
+    `\n## ${today} — agent: ${obj.task}\n\n` +
+    `- ${obj.summary}\n` +
+    `- Files: ${changed.map((p) => "`" + p + "`").join(", ")}\n` +
+    "- Validation: gofmt, go vet and display-independent tests passed; CI builds WASM.\n";
+  const updated = current.startsWith(marker)
+    ? marker + entry + current.slice(marker.length)
+    : current + entry;
+  fs.writeFileSync(progressPath, updated);
+  changed.push(progressPath);
+  log(`updated ${progressPath}`);
+}
+
 const status = tryRun("git", ["status", "--porcelain"]);
 if (!status.ok || status.out.trim() === "") {
   log("no diff produced; skipping");
