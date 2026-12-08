@@ -16,11 +16,11 @@ promises; the daily autonomous agent picks one scoped item at a time from
 
 ## v0.2 — Ship it
 
-- [ ] Visual QA of every screen (settings, scores, name entry, game over).
-- [ ] Fix any layout or input issues found in QA.
-- [ ] CI: gofmt, vet, tests and WASM build on every push/PR.
-- [ ] GitHub Pages deployment with a stable live URL.
-- [ ] README screenshots and demo link.
+- [x] Visual QA of every screen (settings, scores, name entry, game over).
+- [x] Fix any layout or input issues found in QA.
+- [x] CI: gofmt, vet, tests and WASM build on every push/PR.
+- [x] GitHub Pages deployment with a stable live URL.
+- [x] README screenshots and demo link.
 - [ ] Audio mix pass by ear; verify mute/volume persistence.
 
 ## v0.3 — Feel and content
@@ -34,8 +34,9 @@ promises; the daily autonomous agent picks one scoped item at a time from
 
 ## v0.4 — Automation and community
 
-- [ ] Daily autonomous agent workflow using GitHub Models, with guardrails.
-- [ ] Agent opens one reviewed PR per day; never pushes to `main` directly.
+- [x] Daily autonomous agent workflow with guardrails and free keyless models.
+- [x] Agent opens one reviewed PR per day; never pushes to `main` directly
+  (first PR #1 merged).
 - [ ] Issue templates and a short contributing guide.
 - [ ] Automated screenshot capture in CI for visual diffs.
 

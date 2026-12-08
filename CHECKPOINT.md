@@ -1,142 +1,120 @@
 # VoidStrike — Checkpoint
 
-**Saved:** 2026-12-06 (power-outage stop)
-**Branch:** `main`
-**Status:** Playable in browser; core simulation complete and tested. Packaging/CI/docs/publishing still to finish.
+**Saved:** 2026-12-08
+**Branch:** `main` (clean, pushed)
+**Live demo:** https://hesamkharazmi.github.io/voidstrike/
+**Repo:** https://github.com/hesamkharazmi/voidstrike
 
-## What this is
+## Status
 
-VoidStrike is a neon 2D space shooter written in Go with Ebitengine, compiled to
-WebAssembly and served as a static site. The simulation (`internal/core`) has no
-Ebitengine dependency and is fully testable headlessly. Rendering, audio and the
-application shell are separate packages.
+v0.2 "Ship it" is complete: the game is playable, tested, published on GitHub
+Pages, documented, and the daily maintenance agent has opened and merged its
+first PR. Remaining work is polish (audio mix by ear, accessibility) rather than
+release blockers.
 
-## Completed
+## What exists
 
-### Simulation (`internal/core`)
-- Deterministic world with seeded RNG, fixed 1280x720 logical space.
-- Player movement, aiming, dash (i-frames), hull/shield/energy, three weapons
-  (Pulse, Spread, Lance) with three levels each, weapon switching, nova blast.
-- Enemy types with state machines: Drone, Weaver, Charger, Sentinel; three-phase
-  boss (Dreadnought) with patterns; procedural waves every 5th wave is a boss.
-- Bullets, pooled particles/explosions/screen shake, power-ups (repair, shield,
-  weapon, energy, overdrive), combo multiplier up to x8, stats/accuracy.
-- Spatial hash for bullet-enemy broad phase; object pools for enemies, bullets,
-  particles and power-ups.
-- Tests: `internal/core/core_test.go`, `internal/core/gameplay_test.go`,
-  `internal/core/bench_test.go`, `tests/gameplay_test.go` (long-run autopilot,
-  determinism). `go test ./internal/core ./internal/storage ./tests` passes;
-  `go test -race` was verified earlier.
+### Simulation (`internal/core`, no Ebitengine imports)
+- Deterministic 1280×720 world, fixed 1/60 s step, seeded RNG.
+- Player: move, aim, dash with i-frames, hull/shield/energy, three weapons ×
+  three levels, weapon switching, nova blast.
+- Enemies: Drone, Weaver, Charger, Sentinel state machines; three-phase
+  Dreadnought boss; procedural waves, boss every fifth wave.
+- Bullets, pooled particles/explosions, screen shake, slow motion, five power-up
+  types, combo scoring (×8 cap), run stats.
+- Spatial hash broad phase; object pools for enemies, bullets, particles and
+  power-ups.
+- Tests and benchmarks across core, storage and cross-package gameplay.
 
-### Rendering (`internal/render`)
-- `render.go`: palette, embedded Go fonts, procedural glow/nebula/vignette,
-  animated starfield + shooting stars, text helpers with real color support.
-- `entities.go`: player, enemies, boss, bullets, particles, power-ups, screen
-  shake/blit, low-health and hit-flash overlays.
-- `hud.go`: score/best, wave/hostile count, combo meter, hull/shield/nova gauges,
-  weapon chips, dash/nova panel, boss health bar, announcements, crosshair.
-- `ui.go`: panels, menu rows, logo/emblem, stat rows, overlays.
-- **Fixed during visual QA:** `Text` never applied its color (all text drew
-  opaque white, so multi-pass glow turned large text into blobs). ColorScale is
-  now applied; HUD layout was reworked to stop label/bar/value overlap.
+### Renderer, audio, app, storage
+- Procedural neon visuals: starfield, nebulae, additive glow, player/enemy/boss
+  art, particles, HUD, boss bar, announcements, crosshair.
+- Runtime-synthesised 11 SFX + 16 s synthwave loop; independent music/SFX
+  volumes and mute.
+- Scenes: menu, playing, paused, game over with callsign entry, settings, high
+  scores, flight manual. Settings and top-10 scores persist (JSON file natively,
+  `localStorage` in WASM).
+- Callsign entry consumes Ebitengine text input (physical key names were
+  unreliable in browsers); letters are uppercased.
 
-### Audio (`internal/audio`)
-- Runtime synthesis (no external assets): 11 SFX + looping 16s synthwave track,
-  cooldowns, music/SFX volumes, mute.
+### Build, CI and deployment
+- `make wasm` builds `web/game.wasm` (≈20 MB) and copies `wasm_exec.js`; both are
+  generated and git-ignored.
+- CI: `gofmt`, `go vet`, unit/integration tests, `-race`, WASM build.
+- Pages workflow deploys `web/`; the site serves `game.wasm` as
+  `application/wasm`.
+- Daily agent (`.github/workflows/daily-agent.yml` +
+  `.github/scripts/daily-agent.mjs`) picks one small task, validates it, pushes a
+  branch and opens a PR; it never pushes to `main`.
 
-### Storage (`internal/storage`)
-- Settings + top-10 scores. Native JSON save under the user config dir; WASM
-  uses `localStorage` key `voidstrike.save.v1`. Unit tests included.
+## Verified in a browser (headless Chromium)
 
-### Application (`internal/app`, `cmd/game`)
-- Scenes: menu, playing, paused, game over, settings, high scores, help.
-- Keyboard + mouse: WASD/arrows, mouse aim, LMB/Space fire, Shift/RMB dash,
-  E nova, 1/2/3 + Q/Tab/wheel weapon select, Esc/P pause, M mute, F fullscreen.
-- High-score name entry (3 letters), retry/menu flow, settings persisted.
-- Native and WASM entry point with window sizing and fixed 60 TPS.
+- Boot → menu → run → combat → pause → settings → high scores → game over →
+  callsign entry → retry/menu.
+- Lower-case typed letters appear uppercase in the callsign slots and persist.
+- Empty and populated high-score tables survive a reload.
+- Boss wave 5 (DREADNOUGHT bar, phase 1, bullet telegraphs) captured into
+  `docs/screenshot-boss.png`.
+- Live Pages build boots, mounts the canvas, starts a run and pauses.
+- Headless SwiftShader is slow: use `keyboard.press("Enter")` for menus and hold
+  the mouse to fire; synthetic clicks shorter than a frame can be dropped.
 
-### Web + build
-- `web/index.html`, `web/style.css`, `web/boot.js`, `web/favicon.svg` — polished
-  boot overlay; Ebitengine appends its own canvas.
-- `Makefile`: `build`, `run`, `test`, `bench`, `fmt-check`, `vet`, `wasm`,
-  `serve`, `ci`.
-- `GOOS=js GOARCH=wasm go build` succeeds; `make wasm` produces ~20 MB
-  `web/game.wasm` (not committed — excluded by `.gitignore`, CI rebuilds it).
+## Daily agent state
 
-## Verified in a real browser
+- First real PR: #1 "Add fuzz coverage for save-file decoding" — CI passed,
+  squash-merged, branch deleted.
+- Guardrails: only `tests/`, `internal/core/*_test.go`,
+  `internal/storage/*_test.go` and `docs/*.md`; gofmt/vet/test must pass; one
+  feedback retry; 413 compact-prompt fallback; 402/429 backoff; skips cleanly
+  when providers are unavailable.
+- Providers: keyless llm7 (`gemma4:31b`) then Pollinations, with optional
+  OpenRouter/Groq/Gemini secrets. GitHub Models is opt-in because the public
+  endpoint currently returns a placeholder.
+- PRs opened with `GITHUB_TOKEN` are gated at `action_required`; approve the run
+  or add a fine-grained `AGENT_PAT` secret so CI runs automatically.
 
-Ran Chromium (Playwright) against `python3 -m http.server` serving `web/`:
-- WASM boots, canvas receives WebGL context, boot overlay hides.
-- Menu renders correctly (after the text-color fix).
-- Run starts, waves spawn, player fires, kills award score, enemy bullets damage
-  the player, low-health vignette appears, pause overlay works.
-- FPS in headless SwiftShader is low; synthetic Playwright clicks shorter than a
-  frame can be dropped (use `keyboard.press("Enter")` or held mouse for tests).
+## Known gaps
 
-## Unfinished / known issues
-
-1. **Finish visual QA of remaining screens:** settings, high-scores (empty and
-   filled), game-over name entry, retry flow. A Playwright script for this was
-   running when the machine shut down; screenshots were going to
-   `/tmp/voidstrike-tools/`. Re-run it after resuming.
-2. **Docs not written yet:** `README.md` (needs screenshots + live demo URL),
-   `ARCHITECTURE.md`, `ROADMAP.md`, `TODO.md`, `AGENTS.md`, `PROGRESS.md`.
-   `CHECKPOINT.md` (this file) and `LICENSE` are the only docs committed.
-3. **CI / GitHub Actions not created:** test+vet+build workflow, Pages deploy
-   workflow.
-4. **Autonomous daily agent not created:** scheduled workflow + guardrailed Node
-   agent using GitHub Models (`https://models.github.ai/inference/chat/completions`,
-   `GITHUB_TOKEN` with `models: read`), with graceful degradation.
-5. **Repository not yet published at checkpoint time** (created/pushed as part of
-   this save; verify with `gh repo view hesamkharazmi/voidstrike`).
-6. **GitHub Pages not enabled / URL not recorded.**
-7. **README screenshots not captured into the repo** (no `docs/` images yet).
-8. **Sound not auditioned by ear** — synthesis compiles and runs; needs a manual
-   listen and mix-balance pass.
-9. Native build cannot be run on this machine (no X11/GL headers). Validate
-   natively in CI or another machine; WASM build is the supported local target.
-10. Optional polish: high-score date column, wave-0 HUD (now clamped to `01`),
-    boss encounter visual QA, mobile/touch controls (not planned).
+1. Audio has not been auditioned by ear; rebalance levels and confirm mute and
+   volume persistence manually.
+2. No reduced-shake / reduced-flash accessibility options yet.
+3. Native CI build (installing X11/GL headers) is not in the workflow; native
+   execution is unsupported on this machine.
+4. No gamepad or touch controls.
+5. Screenshot diffing and a benchmark regression threshold are future work.
+6. Boss balance beyond phase 1 has not been tuned by playtesting.
 
 ## Exact resume instructions
 
 ```bash
 cd "/home/lenovo/Documents/Default Project/VoidStrike"
 
-# 1. Sanity check
 gofmt -l .                 # must print nothing
 go vet ./internal/core/... ./internal/storage/... ./tests/...
-go test ./internal/core/ ./internal/storage/ ./tests/
-make wasm                  # builds web/game.wasm + web/wasm_exec.js
-
-# 2. Serve and inspect
+go test -count=1 ./internal/core/ ./internal/storage/ ./tests/
+make wasm
 make serve                 # http://localhost:8080
 
-# 3. Browser QA (Playwright is installed in /tmp/voidstrike-tools)
-#    Start with Enter rather than a synthetic click; hold the mouse to fire.
-
-# 4. Finish docs + CI + Pages, then:
-git add -A && git commit -m "..." && git push
-gh repo view hesamkharazmi/voidstrike --web
+git status                 # expect clean
+gh run list --limit 5      # CI + Pages should be green
+gh pr list --state open    # review any open agent PR
 ```
 
-### Key APIs / gotchas
+## Key APIs / gotchas
 
-- `core.NewWorld(seed)`, `w.Update(core.FixedStep, core.Input{Aim, Move, Fire,
+- `core.NewWorld(seed)`; `w.Update(core.FixedStep, core.Input{Move, Aim, Fire,
   Dash, Special, SwitchWeapon})`; read `w.Events`, `w.Score`, `w.Player`,
   `w.Waves`.
-- `render.New()` must run after the Ebitengine graphics context exists (it is
-  created lazily on the first `Update`).
-- Text color is applied via `DrawOptions.ColorScale` inside `Renderer.Text`.
+- `render.New()` must run after Ebitengine's graphics context exists (lazy on the
+  first `Update`).
+- Text color is applied through `DrawOptions.ColorScale` in `Renderer.Text`.
 - `web/game.wasm` and `web/wasm_exec.js` are generated; never commit them.
-- GitHub account: `hesamkharazmi`; `gh` is authenticated with `repo` and
-  `workflow` scopes. Never commit tokens or `.env` files.
+- Save format key: `voidstrike.save.v1`; preserve it or add a migration.
+- Never commit tokens; optional provider keys live only in repository secrets.
 
-## Resume priority order
+## Next priority
 
-1. Re-run browser QA for settings / high scores / game over; fix anything broken.
-2. Write README (with live URL + screenshots), ARCHITECTURE, ROADMAP, TODO,
-   AGENTS, PROGRESS.
-3. Add CI (gofmt/vet/test/WASM build) and Pages deploy workflows.
-4. Enable Pages, verify the live URL, capture screenshots into `docs/`.
-5. Add the daily autonomous workflow + agent, test it manually, then document it.
+1. Audio balance pass (listen to every SFX and the loop; verify persistence).
+2. Reduced-shake / reduced-flash accessibility settings.
+3. Playtest and tune boss phases 2–3.
+4. Optional: add `AGENT_PAT`, then review the next daily PR.

@@ -134,11 +134,24 @@ The WASM binary and `wasm_exec.js` are generated artifacts and are intentionally
 git-ignored; CI rebuilds them for every deployment. The static site is published
 with GitHub Pages from the workflow artifact.
 
+## Maintenance automation
+
+`.github/workflows/daily-agent.yml` runs `.github/scripts/daily-agent.mjs` once a
+day (and on demand). The script reads the roadmap/TODO/progress and asks a free
+model for one small change confined to tests or docs. It applies the change,
+runs `gofmt`, `go vet` and the display-independent tests, retries once with the
+error if validation fails, then pushes an `agent/daily-<date>` branch and opens a
+pull request. It never pushes to `main` or merges its own PR. Providers are
+keyless free tiers (llm7 then Pollinations) with optional OpenRouter/Groq/Gemini
+keys; if none answer, the run exits successfully without touching the repo.
+
 ## Testing strategy
 
 - `internal/core/*_test.go` — vectors, pools, spatial grid, scoring, weapons,
   damage, waves, boss phase transitions.
 - `internal/storage/storage_test.go` — sorting, capping, clamping, rank.
+- `internal/storage/fuzz_test.go` — fuzzes JSON decoding plus sanitisation
+  bounds (contributed by the daily agent in PR #1).
 - `tests/gameplay_test.go` — long autopilot runs, determinism across two worlds
   with the same seed, nova/dash behaviour and score sanity.
 - `internal/core/bench_test.go` — update and collision benchmarks.
