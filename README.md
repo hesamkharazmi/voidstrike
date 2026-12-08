@@ -77,6 +77,10 @@ headlessly; rendering, audio and persistence are separate packages.
 See [ARCHITECTURE.md](ARCHITECTURE.md) for the design, [ROADMAP.md](ROADMAP.md)
 for direction, and [AGENTS.md](AGENTS.md) for the autonomous maintenance rules.
 
+A scheduled agent proposes one small, validated change per day as a pull request
+(never directly to `main`); it runs gofmt, vet and tests before pushing, and a
+human reviews the result. See `.github/scripts/daily-agent.mjs`.
+
 ## Deployment
 
 Pushes to `main` run CI (format, vet, tests, race, WASM build) and deploy the
