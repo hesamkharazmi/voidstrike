@@ -34,12 +34,12 @@ that is small enough for one focused PR, unless a higher-priority bug is found.
 ## Engineering
 
 - [ ] Add a native CI job that installs X11/GL headers and builds `./cmd/game`.
-- [ ] Add `go test -race` to CI for core/storage/tests.
+- [x] Add `go test -race` to CI for core/storage/tests.
 - [ ] Add a benchmark regression threshold (or at least publish numbers).
 - [x] Add fuzz test for save-file decoding (`storage`, merged via agent PR #1).
 - [ ] Consider splitting `app/menus.go` drawing from update logic.
-- [ ] Add `.nojekyll` or artifact config so Pages serves `.wasm` correctly
-  (verify MIME type on the live site; boot.js already falls back).
+- [x] Add `.nojekyll` and workflow artifact config so Pages serves `.wasm`
+  correctly (`application/wasm` verified on the live site).
 
 ## Autonomy
 

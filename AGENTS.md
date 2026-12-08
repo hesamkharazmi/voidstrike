@@ -12,9 +12,9 @@ small, verifiable improvements over large speculative rewrites.
 ## Hard rules
 
 1. **Never commit secrets.** No tokens, `.env` files, credentials or personal
-   data. The scheduled agent uses the keyless Pollinations anonymous tier by
-   default; optional free provider keys (`OPENROUTER_API_KEY`, `GROQ_API_KEY`,
-   `GEMINI_API_KEY`) live only in repository secrets.
+   data. The scheduled agent uses keyless free tiers by default (llm7, then
+   Pollinations); optional free provider keys (`OPENROUTER_API_KEY`,
+   `GROQ_API_KEY`, `GEMINI_API_KEY`) live only in repository secrets.
 2. **`internal/core` must not import Ebitengine.** The simulation stays
    deterministic and headlessly testable.
 3. **No paid or third-party assets.** All art, fonts and audio must be

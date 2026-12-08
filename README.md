@@ -4,6 +4,7 @@
 
 [![CI](https://github.com/hesamkharazmi/voidstrike/actions/workflows/ci.yml/badge.svg)](https://github.com/hesamkharazmi/voidstrike/actions/workflows/ci.yml)
 [![Deploy](https://github.com/hesamkharazmi/voidstrike/actions/workflows/pages.yml/badge.svg)](https://github.com/hesamkharazmi/voidstrike/actions/workflows/pages.yml)
+[![Daily agent](https://github.com/hesamkharazmi/voidstrike/actions/workflows/daily-agent.yml/badge.svg)](https://github.com/hesamkharazmi/voidstrike/actions/workflows/daily-agent.yml)
 
 A polished 2D neon space shooter written in Go with [Ebitengine](https://ebitengine.org/)
 and compiled to WebAssembly. Everything — ships, glow, particles, explosions,
