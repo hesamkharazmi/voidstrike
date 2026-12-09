@@ -1,5 +1,11 @@
 # Progress log
 
+## 2026-12-09 — agent: Add a deterministic wave-clear intermission countdown test
+
+- Add external-API coverage for the wave intermission state and its timer, advancing simulation only with fixed steps. This checks the wave-clear countdown behavior without touching gameplay code or claiming the HUD countdown TODO is complete.
+- Files: `tests/intermission_test.go`
+- Validation: gofmt, go vet and display-independent tests passed; CI builds WASM.
+
 ## 2026-12-08 — Graceful WebGL2 failure screen
 
 - A visitor reported `opengl: getContext for webgl2 failed` followed by endless
